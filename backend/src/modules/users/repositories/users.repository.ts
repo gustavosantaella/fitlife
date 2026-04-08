@@ -26,7 +26,20 @@ export class UsersRepository {
   }
 
   async update(id: string, updateUserDto: any): Promise<User> {
-    return this.userModel.findByIdAndUpdate(id, updateUserDto, { new: true }).exec() as unknown as User;
+    // Aplanar objetos anidados en dot notation para updates parciales
+    const flatUpdate: Record<string, any> = {};
+    for (const [key, value] of Object.entries(updateUserDto)) {
+      if (value && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)) {
+        for (const [nestedKey, nestedValue] of Object.entries(value as Record<string, any>)) {
+          if (nestedValue !== undefined && nestedValue !== null && nestedValue !== '') {
+            flatUpdate[`${key}.${nestedKey}`] = nestedValue;
+          }
+        }
+      } else {
+        flatUpdate[key] = value;
+      }
+    }
+    return this.userModel.findByIdAndUpdate(id, { $set: flatUpdate }, { new: true }).exec() as unknown as User;
   }
 
   async remove(id: string): Promise<any> {

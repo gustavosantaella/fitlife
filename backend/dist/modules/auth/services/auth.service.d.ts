@@ -11,6 +11,7 @@ export declare class AuthService {
             id: import("mongoose").Types.ObjectId;
             email: string;
             info: import("../../users/schema/user.schema").UserInfo;
+            physique: import("../../users/schema/user.schema").UserPhysique;
         };
         accessToken: string;
     }>;
@@ -19,6 +20,7 @@ export declare class AuthService {
             id: import("mongoose").Types.ObjectId;
             email: string;
             info: import("../../users/schema/user.schema").UserInfo;
+            physique: import("../../users/schema/user.schema").UserPhysique;
         };
         accessToken: string;
     }>;

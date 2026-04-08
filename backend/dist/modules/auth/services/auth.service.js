@@ -77,6 +77,7 @@ let AuthService = class AuthService {
                 id: newUser._id,
                 email: newUser.email,
                 info: newUser.info,
+                physique: newUser.physique,
             },
             accessToken,
         };
@@ -97,6 +98,7 @@ let AuthService = class AuthService {
                 id: user._id,
                 email: user.email,
                 info: user.info,
+                physique: user.physique,
             },
             accessToken,
         };

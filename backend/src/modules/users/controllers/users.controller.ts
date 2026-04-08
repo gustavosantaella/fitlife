@@ -33,7 +33,8 @@ export class UsersController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update a user' })
   async update(@Param('id') id: string, @Body() updateUserDto: any) {
-    const data = await this.usersService.update(id, updateUserDto);
+    const user = await this.usersService.update(id, updateUserDto);
+    const { password, ...data } = user.toObject();
     return response(true, 'Usuario actualizado correctamente', data);
   }
 

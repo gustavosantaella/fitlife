@@ -9,17 +9,36 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UserSchema = exports.User = exports.UserInfoSchema = exports.UserInfo = void 0;
+exports.UserSchema = exports.User = exports.UserInfoSchema = exports.UserInfo = exports.UserPhysiqueSchema = exports.UserPhysique = void 0;
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
+let UserPhysique = class UserPhysique {
+    height;
+    weight;
+    age;
+};
+exports.UserPhysique = UserPhysique;
+__decorate([
+    (0, mongoose_1.Prop)(),
+    __metadata("design:type", Number)
+], UserPhysique.prototype, "height", void 0);
+__decorate([
+    (0, mongoose_1.Prop)(),
+    __metadata("design:type", Number)
+], UserPhysique.prototype, "weight", void 0);
+__decorate([
+    (0, mongoose_1.Prop)(),
+    __metadata("design:type", Number)
+], UserPhysique.prototype, "age", void 0);
+exports.UserPhysique = UserPhysique = __decorate([
+    (0, mongoose_1.Schema)({ _id: false })
+], UserPhysique);
+exports.UserPhysiqueSchema = mongoose_1.SchemaFactory.createForClass(UserPhysique);
 let UserInfo = class UserInfo {
     name;
     phone;
     country;
     birthDate;
-    height;
-    weight;
-    age;
     profileImage;
 };
 exports.UserInfo = UserInfo;
@@ -41,18 +60,6 @@ __decorate([
 ], UserInfo.prototype, "birthDate", void 0);
 __decorate([
     (0, mongoose_1.Prop)(),
-    __metadata("design:type", Number)
-], UserInfo.prototype, "height", void 0);
-__decorate([
-    (0, mongoose_1.Prop)(),
-    __metadata("design:type", Number)
-], UserInfo.prototype, "weight", void 0);
-__decorate([
-    (0, mongoose_1.Prop)(),
-    __metadata("design:type", Number)
-], UserInfo.prototype, "age", void 0);
-__decorate([
-    (0, mongoose_1.Prop)(),
     __metadata("design:type", String)
 ], UserInfo.prototype, "profileImage", void 0);
 exports.UserInfo = UserInfo = __decorate([
@@ -63,6 +70,7 @@ let User = class User extends mongoose_2.Document {
     email;
     password;
     info;
+    physique;
 };
 exports.User = User;
 __decorate([
@@ -77,6 +85,10 @@ __decorate([
     (0, mongoose_1.Prop)({ type: exports.UserInfoSchema, default: {} }),
     __metadata("design:type", UserInfo)
 ], User.prototype, "info", void 0);
+__decorate([
+    (0, mongoose_1.Prop)({ type: exports.UserPhysiqueSchema, default: {} }),
+    __metadata("design:type", UserPhysique)
+], User.prototype, "physique", void 0);
 exports.User = User = __decorate([
     (0, mongoose_1.Schema)({ timestamps: true })
 ], User);

@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fitlife/core/network/api.dart';
+import 'dart:convert';
 
 class AuthService {
   /// POST /auth/login
@@ -45,6 +46,7 @@ class AuthService {
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('token');
+    await prefs.remove('user');
   }
 
   /// Check if user is logged in
@@ -54,11 +56,14 @@ class AuthService {
     return token != null && token.isNotEmpty;
   }
 
-  /// Guarda el token si viene en la respuesta
+  /// Guarda el token y datos del usuario
   static Future<void> _saveToken(dynamic data) async {
     if (data != null && data['accessToken'] != null) {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', data['accessToken']);
+      if (data['user'] != null) {
+        await prefs.setString('user', jsonEncode(data['user']));
+      }
     }
   }
 }

@@ -36,7 +36,8 @@ let UsersController = class UsersController {
         return (0, fn_1.response)(true, 'Usuario recuperado correctamente', data);
     }
     async update(id, updateUserDto) {
-        const data = await this.usersService.update(id, updateUserDto);
+        const user = await this.usersService.update(id, updateUserDto);
+        const { password, ...data } = user.toObject();
         return (0, fn_1.response)(true, 'Usuario actualizado correctamente', data);
     }
     async remove(id) {

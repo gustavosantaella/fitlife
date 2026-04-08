@@ -2,6 +2,19 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
 @Schema({ _id: false })
+export class UserPhysique {
+  @Prop()
+  height?: number; // cm
+
+  @Prop()
+  weight?: number; // kg
+
+  @Prop()
+  age?: number;
+}
+export const UserPhysiqueSchema = SchemaFactory.createForClass(UserPhysique);
+
+@Schema({ _id: false })
 export class UserInfo {
   @Prop()
   name?: string;
@@ -14,15 +27,6 @@ export class UserInfo {
 
   @Prop()
   birthDate?: Date;
-
-  @Prop()
-  height?: number;
-
-  @Prop()
-  weight?: number;
-
-  @Prop()
-  age?: number;
 
   @Prop()
   profileImage?: string;
@@ -39,6 +43,9 @@ export class User extends Document {
 
   @Prop({ type: UserInfoSchema, default: {} })
   info: UserInfo;
+
+  @Prop({ type: UserPhysiqueSchema, default: {} })
+  physique: UserPhysique;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

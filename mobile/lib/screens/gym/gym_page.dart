@@ -11,8 +11,10 @@ class GymPage extends StatelessWidget {
         title: const Text('Entrenamiento', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        automaticallyImplyLeading: false,
       ),
       body: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,6 +35,7 @@ class GymPage extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'gym_fab',
         onPressed: () {
           Navigator.pushNamed(context, AppRoutes.registerWorkout);
         },

@@ -36,7 +36,20 @@ let UsersRepository = class UsersRepository {
         return this.userModel.findOne({ email }).exec();
     }
     async update(id, updateUserDto) {
-        return this.userModel.findByIdAndUpdate(id, updateUserDto, { new: true }).exec();
+        const flatUpdate = {};
+        for (const [key, value] of Object.entries(updateUserDto)) {
+            if (value && typeof value === 'object' && !Array.isArray(value) && !(value instanceof Date)) {
+                for (const [nestedKey, nestedValue] of Object.entries(value)) {
+                    if (nestedValue !== undefined && nestedValue !== null && nestedValue !== '') {
+                        flatUpdate[`${key}.${nestedKey}`] = nestedValue;
+                    }
+                }
+            }
+            else {
+                flatUpdate[key] = value;
+            }
+        }
+        return this.userModel.findByIdAndUpdate(id, { $set: flatUpdate }, { new: true }).exec();
     }
     async remove(id) {
         return this.userModel.findByIdAndDelete(id).exec();

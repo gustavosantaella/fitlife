@@ -4,6 +4,9 @@ import 'package:fitlife/screens/home/widgets/summary_card.dart';
 import 'package:fitlife/screens/calories/calories_page.dart';
 import 'package:fitlife/screens/gym/gym_page.dart';
 import 'package:fitlife/screens/settings/settings_page.dart';
+import 'package:fitlife/screens/settings/utils/user_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -14,19 +17,56 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
+  String _userName = 'Cargando...';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  Future<void> _loadUserData() async {
+    // Intentar traer data fresca del backend
+    final response = await UserService.getProfile();
+    
+    if (response['success'] == true && response['data'] != null) {
+      final user = response['data'];
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('user', jsonEncode(user));
+      _updateNameFromData(user);
+    } else {
+      // Fallback: leer caché local
+      final prefs = await SharedPreferences.getInstance();
+      final userData = prefs.getString('user');
+      if (userData != null) {
+        _updateNameFromData(jsonDecode(userData));
+      } else {
+        setState(() => _userName = 'Usuario');
+      }
+    }
+  }
+
+  void _updateNameFromData(Map<String, dynamic> user) {
+    setState(() {
+      _userName = user['info']?['name'] ?? 'Usuario';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: IndexedStack(
-          index: _currentIndex,
-          children: [
-            _buildHomeContent(),
-            const CaloriesPage(),
-            const GymPage(),
-            const SettingsPage(),
-          ],
+        child: RefreshIndicator(
+          onRefresh: _loadUserData,
+          child: IndexedStack(
+            index: _currentIndex,
+            children: [
+              _buildHomeContent(),
+              const CaloriesPage(),
+              const GymPage(),
+              const SettingsPage(),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: Container(
@@ -84,7 +124,7 @@ class _HomePageState extends State<HomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Hola, Usuario!',
+                    'Hola, $_userName!',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: AppColors.textPrimary,
@@ -117,7 +157,7 @@ class _HomePageState extends State<HomePage> {
           Expanded(
             child: ListView.separated(
               itemCount: 3,
-              physics: const BouncingScrollPhysics(),
+              physics: const AlwaysScrollableScrollPhysics(),
               separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 return _buildActivityItem(index);
